@@ -1,0 +1,6 @@
+{
+  "name": "ব্যাকাপ সিস্টেম",
+  "description": "Transparent institutional office file backup, work notes, and authorized admin recovery app with Google Sign-In and Firebase Firestore cloud sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

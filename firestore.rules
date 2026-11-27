@@ -1,0 +1,234 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isBootstrappedAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.email in [
+          'alaminjibon021@gmail.com',
+          'nilrmp@gmail.com',
+          'cybercrimerab@gmail.com'
+        ];
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() ||
+        (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidAdminRecord(data) {
+      return data.email is string && data.email.size() >= 3 && data.email.size() <= 120 &&
+        data.grantedBy is string && data.grantedBy.size() >= 1 && data.grantedBy.size() <= 128;
+    }
+
+    function isValidAppConfig(data) {
+      return data.allowStaffUploads is bool &&
+        data.allowStaffDeleteFiles is bool &&
+        data.allowStaffNotes is bool &&
+        data.maintenanceMode is bool &&
+        data.maintenanceMessage is string && data.maintenanceMessage.size() <= 500 &&
+        data.announcementBanner is string && data.announcementBanner.size() <= 500 &&
+        data.strings is map && data.strings.size() <= 80 &&
+        data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128;
+    }
+
+    function isValidStaffProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 120 &&
+        data.phoneNumber is string && data.phoneNumber.size() >= 6 && data.phoneNumber.size() <= 25 &&
+        data.department is string && data.department.size() >= 1 && data.department.size() <= 60 &&
+        data.consentAccepted is bool && data.consentAccepted == true &&
+        (!('suspended' in data) || data.suspended is bool);
+    }
+
+    function isValidOfficeFile(data) {
+      return data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
+        data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 80 &&
+        data.ownerPhone is string && data.ownerPhone.size() >= 6 && data.ownerPhone.size() <= 25 &&
+        data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 160 &&
+        data.mimeType is string && data.mimeType.size() >= 1 && data.mimeType.size() <= 120 &&
+        data.category is string && data.category in ['PHOTO', 'DOCUMENT', 'OTHER'] &&
+        data.sizeBytes is int && data.sizeBytes >= 0 && data.sizeBytes <= 500000000 &&
+        data.cloudSynced is bool &&
+        (!('inlineDataBase64' in data) || (data.inlineDataBase64 is string && data.inlineDataBase64.size() <= 700000)) &&
+        (!('localStoredFileName' in data) || (data.localStoredFileName is string && data.localStoredFileName.size() <= 128));
+    }
+
+    function isValidOfficeNote(data) {
+      return data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
+        data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 80 &&
+        data.ownerPhone is string && data.ownerPhone.size() >= 6 && data.ownerPhone.size() <= 25 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 150 &&
+        data.content is string && data.content.size() <= 20000 &&
+        data.colorTag is int && data.colorTag >= 0 && data.colorTag <= 4 &&
+        data.pinned is bool;
+    }
+
+    function isValidRecoveryLog(data) {
+      return data.adminUid is string && data.adminUid.size() >= 1 && data.adminUid.size() <= 128 &&
+        data.adminEmail is string && data.adminEmail.size() >= 3 && data.adminEmail.size() <= 120 &&
+        data.staffUid is string && data.staffUid.size() >= 1 && data.staffUid.size() <= 128 &&
+        data.staffPhone is string && data.staffPhone.size() >= 6 && data.staffPhone.size() <= 25 &&
+        data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 160;
+    }
+
+    // --- Collection: /admins/{adminUid} ---
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) && (request.auth.uid == adminUid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn() &&
+        isValidId(adminUid) &&
+        isValidAdminRecord(incoming()) &&
+        incoming().keys().hasAll(['email', 'grantedBy', 'createdAt']) &&
+        incoming().keys().hasOnly(['email', 'grantedBy', 'createdAt']) &&
+        incoming().grantedBy == request.auth.uid &&
+        incoming().createdAt is timestamp &&
+        incoming().createdAt <= request.time &&
+        isAdmin();
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(adminUid);
+    }
+
+    // --- Collection: /app_config/{configId} ---
+    // Non-PII public UI branding/policy copy is readable on the Welcome Screen before sign-in (single-doc get only); ONLY verified admins can list or write.
+    match /app_config/{configId} {
+      allow get: if configId == 'ui_copy';
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() &&
+        configId == 'ui_copy' &&
+        incoming().keys().hasAll(['allowStaffUploads', 'allowStaffDeleteFiles', 'allowStaffNotes', 'maintenanceMode', 'maintenanceMessage', 'announcementBanner', 'strings', 'updatedBy', 'updatedAt']) &&
+        incoming().keys().hasOnly(['allowStaffUploads', 'allowStaffDeleteFiles', 'allowStaffNotes', 'maintenanceMode', 'maintenanceMessage', 'announcementBanner', 'strings', 'updatedBy', 'updatedAt']) &&
+        isValidAppConfig(incoming()) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt is timestamp &&
+        incoming().updatedAt <= request.time;
+      allow delete: if isAdmin() && configId == 'ui_copy';
+    }
+
+    // --- Collection: /staff_profiles/{userId} ---
+    match /staff_profiles/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        incoming().userId == request.auth.uid &&
+        incoming().keys().hasAll(['userId', 'displayName', 'email', 'phoneNumber', 'department', 'consentAccepted', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'displayName', 'email', 'phoneNumber', 'department', 'consentAccepted', 'suspended', 'createdAt', 'updatedAt']) &&
+        (!('suspended' in incoming()) || incoming().suspended == false) &&
+        isValidStaffProfile(incoming()) &&
+        incoming().createdAt is timestamp &&
+        incoming().createdAt <= request.time &&
+        incoming().updatedAt is timestamp &&
+        incoming().updatedAt <= request.time;
+      allow update: if isSignedIn() &&
+        isValidId(userId) &&
+        isValidStaffProfile(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().email == existing().email &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt is timestamp &&
+        incoming().updatedAt <= request.time &&
+        (
+          (request.auth.uid == userId &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'phoneNumber', 'department', 'consentAccepted', 'updatedAt'])) ||
+          (isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'phoneNumber', 'department', 'consentAccepted', 'suspended', 'updatedAt']))
+        );
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // --- Collection: /office_files/{fileId} ---
+    match /office_files/{fileId} {
+      allow get: if isSignedIn() && isValidId(fileId) && (existing().ownerUid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerUid == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() &&
+        isValidId(fileId) &&
+        (incoming().ownerUid == request.auth.uid || isAdmin()) &&
+        incoming().keys().hasAll(['ownerUid', 'ownerName', 'ownerPhone', 'fileName', 'mimeType', 'category', 'sizeBytes', 'cloudSynced', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['ownerUid', 'ownerName', 'ownerPhone', 'fileName', 'mimeType', 'category', 'sizeBytes', 'cloudSynced', 'inlineDataBase64', 'localStoredFileName', 'createdAt', 'updatedAt']) &&
+        isValidOfficeFile(incoming()) &&
+        incoming().createdAt is timestamp &&
+        incoming().createdAt <= request.time &&
+        incoming().updatedAt is timestamp &&
+        incoming().updatedAt <= request.time;
+      allow update: if isSignedIn() &&
+        isValidId(fileId) &&
+        isValidOfficeFile(incoming()) &&
+        (existing().ownerUid == request.auth.uid || isAdmin()) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt is timestamp &&
+        incoming().updatedAt <= request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['fileName', 'ownerName', 'ownerPhone', 'updatedAt']);
+      allow delete: if isSignedIn() && isValidId(fileId) && (existing().ownerUid == request.auth.uid || isAdmin());
+    }
+
+    // --- Collection: /office_notes/{noteId} ---
+    match /office_notes/{noteId} {
+      allow get: if isSignedIn() && isValidId(noteId) && (existing().ownerUid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerUid == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() &&
+        isValidId(noteId) &&
+        (incoming().ownerUid == request.auth.uid || isAdmin()) &&
+        incoming().keys().hasAll(['ownerUid', 'ownerName', 'ownerPhone', 'title', 'content', 'colorTag', 'pinned', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['ownerUid', 'ownerName', 'ownerPhone', 'title', 'content', 'colorTag', 'pinned', 'createdAt', 'updatedAt']) &&
+        isValidOfficeNote(incoming()) &&
+        incoming().createdAt is timestamp &&
+        incoming().createdAt <= request.time &&
+        incoming().updatedAt is timestamp &&
+        incoming().updatedAt <= request.time;
+      allow update: if isSignedIn() &&
+        isValidId(noteId) &&
+        isValidOfficeNote(incoming()) &&
+        (existing().ownerUid == request.auth.uid || isAdmin()) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt is timestamp &&
+        incoming().updatedAt <= request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'colorTag', 'pinned', 'ownerName', 'ownerPhone', 'updatedAt']);
+      allow delete: if isSignedIn() && isValidId(noteId) && (existing().ownerUid == request.auth.uid || isAdmin());
+    }
+
+    // --- Collection: /recovery_logs/{logId} ---
+    match /recovery_logs/{logId} {
+      allow get: if isSignedIn() && isValidId(logId) && (existing().staffUid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.staffUid == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() &&
+        isValidId(logId) &&
+        isValidRecoveryLog(incoming()) &&
+        incoming().adminUid == request.auth.uid &&
+        incoming().keys().hasAll(['adminUid', 'adminEmail', 'staffUid', 'staffPhone', 'fileName', 'createdAt']) &&
+        incoming().keys().hasOnly(['adminUid', 'adminEmail', 'staffUid', 'staffPhone', 'fileName', 'createdAt']) &&
+        incoming().createdAt is timestamp &&
+        incoming().createdAt <= request.time &&
+        isAdmin();
+      allow update, delete: if false;
+    }
+  }
+}

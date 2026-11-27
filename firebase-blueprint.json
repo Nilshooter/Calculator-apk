@@ -1,0 +1,290 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized office administrator record stored by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "Admin email address."
+        },
+        "grantedBy": {
+          "type": "string",
+          "description": "UID of the administrator who granted access."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["email", "grantedBy", "createdAt"]
+    },
+    "AppConfig": {
+      "title": "AppConfig",
+      "description": "Live admin-editable institutional app configuration, feature toggles, announcement banner, and character-by-character UI copy map.",
+      "type": "object",
+      "properties": {
+        "allowStaffUploads": {
+          "type": "boolean",
+          "description": "Whether staff members can upload new files and photos."
+        },
+        "allowStaffDeleteFiles": {
+          "type": "boolean",
+          "description": "Whether staff members can delete their own uploaded files."
+        },
+        "allowStaffNotes": {
+          "type": "boolean",
+          "description": "Whether staff members can create and edit notes."
+        },
+        "maintenanceMode": {
+          "type": "boolean",
+          "description": "Locks non-admin access during scheduled maintenance."
+        },
+        "maintenanceMessage": {
+          "type": "string",
+          "description": "Message shown to non-admin staff during maintenance mode."
+        },
+        "announcementBanner": {
+          "type": "string",
+          "description": "Optional office-wide live announcement text displayed at the top of the app."
+        },
+        "strings": {
+          "type": "object",
+          "description": "Key-value map of live editable UI text labels across all screens."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "UID of the admin who last updated the app configuration."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "allowStaffUploads",
+        "allowStaffDeleteFiles",
+        "allowStaffNotes",
+        "maintenanceMode",
+        "maintenanceMessage",
+        "announcementBanner",
+        "strings",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "StaffProfile": {
+      "title": "StaffProfile",
+      "description": "Registered office staff profile with active mobile number for recovery indexing and explicit consent.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated staff UID matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Full name of the staff member."
+        },
+        "email": {
+          "type": "string",
+          "description": "Google account email address."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "Active office mobile number used to organize staff folders and recovery."
+        },
+        "department": {
+          "type": "string",
+          "description": "Office department name."
+        },
+        "consentAccepted": {
+          "type": "boolean",
+          "description": "Explicit confirmation that office files sync to the company cloud and are recoverable by admins."
+        },
+        "suspended": {
+          "type": "boolean",
+          "description": "Optional admin-controlled suspension flag."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "displayName", "email", "phoneNumber", "department", "consentAccepted", "createdAt", "updatedAt"]
+    },
+    "OfficeFile": {
+      "title": "OfficeFile",
+      "description": "Cloud-synced office document or photo record backed up under a staff member's profile.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "description": "UID of the staff member who uploaded the file."
+        },
+        "ownerName": {
+          "type": "string",
+          "description": "Denormalized staff display name for admin recovery view."
+        },
+        "ownerPhone": {
+          "type": "string",
+          "description": "Denormalized staff mobile number for folder organization and recovery lookup."
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Original file display name."
+        },
+        "mimeType": {
+          "type": "string",
+          "description": "MIME type of the uploaded file."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["PHOTO", "DOCUMENT", "OTHER"],
+          "description": "File category."
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "description": "Original file size in bytes."
+        },
+        "cloudSynced": {
+          "type": "boolean",
+          "description": "Whether the full file payload is stored in cloud for cross-device recovery."
+        },
+        "inlineDataBase64": {
+          "type": "string",
+          "description": "Optional Base64 encoded payload for cloud-recoverable photos and compact documents."
+        },
+        "localStoredFileName": {
+          "type": "string",
+          "description": "Optional encrypted local filename on the uploading device."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["ownerUid", "ownerName", "ownerPhone", "fileName", "mimeType", "category", "sizeBytes", "cloudSynced", "createdAt", "updatedAt"]
+    },
+    "OfficeNote": {
+      "title": "OfficeNote",
+      "description": "Cloud-synced official work note recoverable by staff and authorized office admins.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "description": "UID of the staff author."
+        },
+        "ownerName": {
+          "type": "string",
+          "description": "Denormalized author display name."
+        },
+        "ownerPhone": {
+          "type": "string",
+          "description": "Denormalized author mobile number."
+        },
+        "title": {
+          "type": "string",
+          "description": "Note title."
+        },
+        "content": {
+          "type": "string",
+          "description": "Note content body."
+        },
+        "colorTag": {
+          "type": "integer",
+          "description": "Visual accent tag index (0-4)."
+        },
+        "pinned": {
+          "type": "boolean",
+          "description": "Whether the note is pinned."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["ownerUid", "ownerName", "ownerPhone", "title", "content", "colorTag", "pinned", "createdAt", "updatedAt"]
+    },
+    "RecoveryLog": {
+      "title": "RecoveryLog",
+      "description": "Immutable institutional audit trail recording when an admin recovers or exports a staff file.",
+      "type": "object",
+      "properties": {
+        "adminUid": {
+          "type": "string",
+          "description": "UID of the admin who performed recovery."
+        },
+        "adminEmail": {
+          "type": "string",
+          "description": "Email of the admin who performed recovery."
+        },
+        "staffUid": {
+          "type": "string",
+          "description": "UID of the staff member whose file was recovered."
+        },
+        "staffPhone": {
+          "type": "string",
+          "description": "Mobile number folder associated with the staff member."
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Recovered file display name."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["adminUid", "adminEmail", "staffUid", "staffPhone", "fileName", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Authorized office administrator documents keyed by Firebase Auth UID."
+    },
+    "/app_config/{configId}": {
+      "schema": { "$ref": "#/entities/AppConfig" },
+      "description": "Live admin-controlled UI copy, announcement banner, and feature flags (document id: ui_copy)."
+    },
+    "/staff_profiles/{userId}": {
+      "schema": { "$ref": "#/entities/StaffProfile" },
+      "description": "Staff profiles with active mobile number, explicit backup consent, and optional admin suspension state."
+    },
+    "/office_files/{fileId}": {
+      "schema": { "$ref": "#/entities/OfficeFile" },
+      "description": "Cloud-synced office documents and photos indexed by staff UID and mobile number."
+    },
+    "/office_notes/{noteId}": {
+      "schema": { "$ref": "#/entities/OfficeNote" },
+      "description": "Cloud-synced official work notes indexed by staff UID and mobile number."
+    },
+    "/recovery_logs/{logId}": {
+      "schema": { "$ref": "#/entities/RecoveryLog" },
+      "description": "Immutable admin file recovery audit logs visible to admins and the affected staff member."
+    }
+  }
+}

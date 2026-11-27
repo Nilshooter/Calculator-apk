@@ -1,0 +1,53 @@
+<resources>
+    <string name="app_name">Calculator</string>
+
+    <!-- Auth & Onboarding -->
+    <string name="auth_title">ব্যাকাপ সিস্টেম</string>
+    <string name="auth_subtitle">wellcome to backup system</string>
+    <string name="auth_disclosure_title">স্বচ্ছতা ও ডেটা ব্যাকআপ নীতিমালা</string>
+    <string name="auth_disclosure_body">এই অ্যাপটি অফিসিয়াল ফাইল, ছবি ও কাজের নোট নিরাপদে ক্লাউডে সংরক্ষণ করার জন্য। আপনি এখানে যে অফিসিয়াল ডেটা আপলোড করবেন তা আপনার অফিস প্রোফাইল ও মোবাইল নম্বরের অধীনে সংরক্ষিত থাকবে এবং আপনার ফোন হারিয়ে গেলে বা অ্যাপ আনস্টল হলে অনুমোদিত অফিস অ্যাডমিন তা রিকভার করে দিতে পারবেন।</string>
+    <string name="auth_sign_in_google">Google দিয়ে সাইন-ইন করুন</string>
+    <string name="auth_sign_out">সাইন-আউট</string>
+
+    <!-- Staff Profile Registration -->
+    <string name="onboarding_title">স্টাফ প্রোফাইল নিবন্ধন</string>
+    <string name="onboarding_subtitle">আপনার সক্রিয় অফিস মোবাইল নম্বর ও বিভাগ যুক্ত করুন যাতে ডেটা হারিয়ে গেলে অ্যাডমিন আপনার ফোল্ডার থেকে রিকভার করতে পারেন।</string>
+    <string name="onboarding_name_label">পূর্ণ নাম</string>
+    <string name="onboarding_phone_label">সক্রিয় মোবাইল নম্বর</string>
+    <string name="onboarding_dept_label">বিভাগ / পদবি</string>
+    <string name="onboarding_consent_text">আমি অবগত আছি যে এই অ্যাপে আপলোড করা আমার অফিসিয়াল ফাইল ও নোট অফিসের ক্লাউড স্টোরেজে সংরক্ষিত হবে এবং জরুরি রিকভারির জন্য অনুমোদিত অফিস অ্যাডমিন তা অ্যাক্সেস করতে পারবেন।</string>
+    <string name="onboarding_submit">প্রোফাইল সংরক্ষণ ও শুরু করুন</string>
+
+    <!-- Main Navigation -->
+    <string name="nav_files">অফিস ফাইল</string>
+    <string name="nav_notes">অফিস নোট</string>
+    <string name="nav_admin">অ্যাডমিন প্যানেল</string>
+    <string name="nav_settings">সেটিংস</string>
+
+    <!-- Files & Notes -->
+    <string name="upload_photo">ছবি আপলোড</string>
+    <string name="upload_doc">ফাইল আপলোড</string>
+    <string name="new_note">নতুন নোট</string>
+    <string name="cloud_synced_badge">ক্লাউড সিঙ্কড</string>
+    <string name="local_encrypted_badge">লোকাল এনক্রিপ্টেড (মেটাডেটা সিঙ্কড)</string>
+    <string name="empty_files_title">কোনো অফিস ফাইল আপলোড করা হয়নি</string>
+    <string name="empty_files_desc">আপনার অফিসিয়াল ছবি বা ডকুমেন্ট আপলোড করুন। অফলাইনে থাকলেও সেভ হবে এবং নেট চালু হলে অটো-সিঙ্ক হবে।</string>
+    <string name="empty_notes_title">কোনো অফিস নোট নেই</string>
+    <string name="empty_notes_desc">গুরুত্বপূর্ণ মিটিং নোট, টাস্ক বা অফিসিয়াল তথ্য ক্লাউডে সিঙ্ক করে রাখুন।</string>
+
+    <!-- Admin Recovery Panel -->
+    <string name="admin_panel_title">অ্যাডমিন রিকভারি কনসোল</string>
+    <string name="admin_search_hint">মোবাইল নম্বর, নাম বা বিভাগ দিয়ে খুঁজুন...</string>
+    <string name="admin_staff_folders">স্টাফ ফোল্ডার (মোবাইল নম্বর অনুযায়ী)</string>
+    <string name="admin_recovery_logs">রিকভারি অডিট লগ</string>
+    <string name="admin_recover_export">ফাইল রিকভার / এক্সপোর্ট</string>
+
+    <!-- Biometric & Settings -->
+    <string name="biometric_prompt_title">ব্যাকাপ সিস্টেম আনলক করুন</string>
+    <string name="biometric_prompt_subtitle">অ্যাপে প্রবেশ করতে আপনার ফিঙ্গারপ্রিন্ট যাচাই করুন</string>
+    <string name="biometric_prompt_cancel">বাতিল</string>
+    <string name="cancel">বাতিল</string>
+    <string name="save">সংরক্ষণ</string>
+    <string name="delete">মুছে ফেলুন</string>
+    <string name="export">এক্সপোর্ট</string>
+</resources>
