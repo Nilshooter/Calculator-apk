@@ -21,6 +21,9 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Ensure .env.example exists
+        run: touch .env.example
+
       - name: Build Debug APK
         run: |
           if [ -f "./gradlew" ]; then
